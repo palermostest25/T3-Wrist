@@ -16,6 +16,7 @@ import WristCore
 //   wrist-probe <url> --launch <projectId> "message"           start a thread and wait for the reply
 //   ... --model <instance> <model>                             the new thread's model
 //   ... --answer                                               answer a question with its first option
+//   ... --environment <id>                                     work in a linked environment
 //   wrist-probe <url> --pairing-code <code> --access <level>   sign in without a browser (tests only)
 //
 // It revokes its own access when it ends.
@@ -88,7 +89,10 @@ guard CommandLine.arguments.count > 1 else { fail("usage: wrist-probe <mcp-url> 
     let capabilities = try await store.perform(on: connection.id) { try await $0.capabilities(nil) }
     print("providers  \(capabilities.providers.count), ceiling: \(capabilities.runtimeMode?.label ?? "?")")
 
-    let environment = EnvironmentRef(connectionID: connection.id, label: connection.label)
+    print("reaches    \(inbox.environments.map(\.label))")
+    guard let environment = inbox.environments.first(where: { $0.linkedEnvironmentId == option("--environment")?.first }) else {
+        fail("that linked environment is not reachable")
+    }
     var threadId: String?
     if let arguments = option("--launch", count: 2) {
         let model = option("--model", count: 2).map { ModelSelection(instanceId: $0[0], model: $0[1]) }

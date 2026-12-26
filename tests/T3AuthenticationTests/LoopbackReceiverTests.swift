@@ -32,9 +32,9 @@
         @Test(.timeLimit(.minutes(1))) func stoppingEndsTheWait() async throws {
             let receiver = try LoopbackReceiver(finishURL: URL(string: "wrist-signin://done")!)
             _ = try await receiver.start()
-            async let answer = receiver.callback()
+            let answer = Task { try await receiver.callback() }
             await receiver.stop()
-            await #expect(throws: CancellationError.self) { try await answer }
+            await #expect(throws: CancellationError.self) { try await answer.value }
         }
     }
 #endif
