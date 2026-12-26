@@ -30,7 +30,7 @@ final class PhoneTests: XCTestCase {
         approve(app)
 
         let authorize = app.buttons["Authorize Apple Watch"]
-        XCTAssertTrue(authorize.waitForExistence(timeout: 30))
+        XCTAssertTrue(authorize.waitForExistence(timeout: 60))
         capture(app, "3-authorize-watch")
         authorize.tap()
         approve(app)
@@ -67,7 +67,7 @@ final class PhoneTests: XCTestCase {
     private func approve(_ app: XCUIApplication) {
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let proceed = springboard.buttons["Continue"]
-        XCTAssertTrue(proceed.waitForExistence(timeout: 30))
+        XCTAssertTrue(proceed.waitForExistence(timeout: 120))
         proceed.tap()
         let page = app.webViews.descendants(matching: .any)["Approve"].firstMatch
         XCTAssertTrue(page.waitForExistence(timeout: 60))

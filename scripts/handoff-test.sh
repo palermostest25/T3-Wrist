@@ -29,8 +29,8 @@ check() {
     scripts/test-failures.sh "$out/$1.xcresult"
     for device in "$phone" "$watch"; do
         echo "--- WatchConnectivity on $device"
-        xcrun simctl spawn "$device" log show --last 15m --style compact \
-            --predicate 'process CONTAINS "Wrist" AND subsystem == "com.apple.wcsession"' | tail -60
+        xcrun simctl spawn "$device" log show --last 15m --style compact --info --debug \
+            --predicate 'process CONTAINS "Wrist" AND subsystem == "com.apple.wcsession"' | grep -v flush | tail -80
     done
     exit $status
 }
