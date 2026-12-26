@@ -16,6 +16,7 @@ final class WatchTests: XCTestCase {
         XCTAssertTrue(row("Migrate the orders table").waitForExistence(timeout: name.contains("Handoff") ? 300 : 90))
     }
 
+    /// setUp has already waited for the threads, which only load with the sign-in from the iPhone.
     func testHandoffFromIPhone() { capture("9-handoff") }
 
     func testReplyToAThread() {

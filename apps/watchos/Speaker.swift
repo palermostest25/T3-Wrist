@@ -9,6 +9,7 @@ final class Speaker: NSObject, SpeechOutput {
     var isMuted = false
     private let synthesizer = AVSpeechSynthesizer()
     private var finished: CheckedContinuation<Void, Never>?
+    private var current: ObjectIdentifier?
     private var interruptions: Task<Void, Never>?
 
     override init() {
@@ -35,6 +36,7 @@ final class Speaker: NSObject, SpeechOutput {
         utterance.voice = voice.flatMap(AVSpeechSynthesisVoice.init(identifier:)) ?? AVSpeechSynthesisVoice(language: AVSpeechSynthesisVoice.currentLanguageCode())
         await withCheckedContinuation { continuation in
             finished = continuation
+            current = ObjectIdentifier(utterance)
             synthesizer.speak(utterance)
         }
         try? session.setActive(false, options: .notifyOthersOnDeactivation)
@@ -53,6 +55,8 @@ final class Speaker: NSObject, SpeechOutput {
 
 extension Speaker: AVSpeechSynthesizerDelegate {
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
-        Task { @MainActor in finish() }
+        let id = ObjectIdentifier(utterance)
+        // This can arrive after the next reply has started.
+        Task { @MainActor in if id == current { finish() } }
     }
 }

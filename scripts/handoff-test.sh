@@ -27,4 +27,6 @@ run() {
     [ $status = 0 ] || exit $status
 }
 run Wrist "iOS Simulator" "$phone" WristUITests/PhoneTests/testHandoffToWatch
+# XCTest closed the app. On a real iPhone the watch can wake it, a simulator needs it open.
+xcrun simctl launch "$phone" "$(xcrun simctl listapps "$phone" | grep -oE '"[A-Za-z0-9.-]+\.wrist"' | head -1 | tr -d '"')"
 run WristWatch "watchOS Simulator" "$watch" WristWatchUITests/WatchTests/testHandoffFromIPhone

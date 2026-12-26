@@ -10,8 +10,6 @@ struct VoiceView: View {
     let store: ConversationStore
     @State private var voice: VoiceSession
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.scenePhase) private var scenePhase
-    @Environment(WatchModel.self) private var model
 
     init(store: ConversationStore, speech: Speaker) {
         self.store = store

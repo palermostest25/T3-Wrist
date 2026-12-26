@@ -59,6 +59,12 @@ extension PhoneLink: WCSessionDelegate {
         Task { @MainActor in activated(context) }
     }
 
+    /// The iPhone came near. Without a sign-in, ask for one again.
+    nonisolated func sessionReachabilityDidChange(_ session: WCSession) {
+        guard session.isReachable else { return }
+        Task { @MainActor in if model?.connections.connections.isEmpty == true { requestSignIns() } }
+    }
+
     nonisolated func session(_ session: WCSession, didReceiveApplicationContext applicationContext: [String: Any]) {
         guard let context = WatchWire.decode(WatchContext.self, from: applicationContext, key: WatchWire.context) else { return }
         Task { @MainActor in model?.apply(context) }

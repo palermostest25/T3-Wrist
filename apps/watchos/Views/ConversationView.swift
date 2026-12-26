@@ -17,7 +17,8 @@ struct ConversationView: View {
 
     var body: some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 10) {
+            // Not lazy: a lazy stack guesses heights, and scrolling to a message or card then misses it.
+            VStack(alignment: .leading, spacing: 10) {
                 if store.hasEarlier { earlierButton }
                 if store.isCached || store.isOffline { cacheNotice }
                 ForEach(Array(store.items.enumerated()), id: \.element.id) { index, item in

@@ -23,7 +23,7 @@ The watch talks directly to your T3 Code server through T3 Connect. There is no 
 - Holds a spoken conversation: talk, wait, hear the answer
 - Starts new threads in any project, with any model your server offers
 - Answers agents' questions, and stops a running turn
-- Keeps drafts and unsent messages through dead spots, without ever sending one twice
+- Keeps drafts and unsent messages through dead spots, and retries without sending twice
 - Notifies you and shows waiting threads on your watch face
 
 **On iPhone**
