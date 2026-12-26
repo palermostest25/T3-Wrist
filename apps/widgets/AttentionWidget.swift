@@ -5,13 +5,13 @@ import WidgetKit
 /// Shows how many threads wait for you. It reads the count the app last saved and makes no requests.
 struct AttentionEntry: TimelineEntry {
     let date: Date
-    let count: Int
+    /// Nil until the app has saved a count, or when signing left out the app group they share.
+    let count: Int?
 }
 
 struct AttentionProvider: TimelineProvider {
     private var entry: AttentionEntry {
-        let cache = FileCache.standard(appGroup: Bundle.main.object(forInfoDictionaryKey: "WristAppGroup") as? String)
-        return AttentionEntry(date: .now, count: cache.load("attention") ?? 0)
+        AttentionEntry(date: .now, count: FileCache.standard().load("attention"))
     }
 
     func placeholder(in context: Context) -> AttentionEntry { AttentionEntry(date: .now, count: 0) }
@@ -26,7 +26,12 @@ struct AttentionView: View {
     let entry: AttentionEntry
 
     private var text: String {
-        entry.count == 0 ? "All clear" : entry.count == 1 ? "1 thread waiting" : "\(entry.count) threads waiting"
+        switch entry.count {
+        case nil: "Open Wrist"
+        case 0: "All clear"
+        case 1: "1 thread waiting"
+        case let count?: "\(count) threads waiting"
+        }
     }
 
     var body: some View {
@@ -44,10 +49,10 @@ struct AttentionView: View {
             default:
                 ZStack {
                     AccessoryWidgetBackground()
-                    if entry.count == 0 {
-                        Image(systemName: "text.bubble").font(.title3)
+                    if let count = entry.count, count > 0 {
+                        Text(count, format: .number).font(.system(.title2, design: .rounded, weight: .semibold)).widgetAccentable()
                     } else {
-                        Text(entry.count, format: .number).font(.system(.title2, design: .rounded, weight: .semibold)).widgetAccentable()
+                        Image(systemName: "text.bubble").font(.title3)
                     }
                 }
             }

@@ -235,3 +235,10 @@ import Testing
         #expect(text.contains("version 0.1.18"))
     }
 }
+
+@Suite struct AppGroupTests {
+    @Test(arguments: ["com.example.wrist", "com.example.wrist.TEAM123456"], ["", ".watchkitapp", ".watchkitapp.widgets"])
+    func followsTheInstalledIdentifier(main: String, suffix: String) {
+        #expect(FileCache.appGroup(bundleIdentifier: main + suffix) == "group." + main)
+    }
+}

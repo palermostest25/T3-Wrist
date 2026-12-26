@@ -8,4 +8,4 @@ First public version of Wrist, an unofficial Apple Watch and iPhone companion fo
 
 Not tested on a physical Apple Watch yet. Approvals can't be answered from the watch, because T3 Code doesn't offer that to outside apps.
 
-**To install, build it once with Xcode and your own Apple Account:** [Install Wrist](https://github.com/palermostest25/T3-Wrist/blob/main/docs/install.md). The attached `.ipa` is unsigned and can't be installed as it is.
+**To install, sign the attached `.ipa` with your own Apple Account:** [Install Wrist](https://github.com/palermostest25/T3-Wrist/blob/main/docs/install.md). It can't be installed as it is.

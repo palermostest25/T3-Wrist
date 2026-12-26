@@ -44,7 +44,5 @@
 	<string>$(WRIST_BUNDLE_ID)</string>
 	<key>WKRunsIndependentlyOfCompanionApp</key>
 	<true/>
-	<key>WristAppGroup</key>
-	<string>$(WRIST_APP_GROUP)</string>
 </dict>
 </plist>

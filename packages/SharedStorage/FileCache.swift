@@ -8,10 +8,19 @@ public struct FileCache: Sendable {
 
     public init(directory: URL) { self.directory = directory }
 
+    /// The app group shared by the watch app and its complication. It comes from the installed app's own
+    /// identifier, because sideloading tools add the team ID to that and to the group when they sign.
+    public static func appGroup(bundleIdentifier: String) -> String {
+        let main = bundleIdentifier.range(of: ".watchkitapp").map { bundleIdentifier[..<$0.lowerBound] } ?? bundleIdentifier[...]
+        return "group." + main
+    }
+
     /// The app group's container when there is one, so the complication can read the attention count.
-    public static func standard(appGroup: String? = nil) -> FileCache {
+    public static func standard() -> FileCache {
         #if canImport(Darwin)
-            if let appGroup, let shared = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup) {
+            if let id = Bundle.main.bundleIdentifier,
+                let shared = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup(bundleIdentifier: id))
+            {
                 return FileCache(directory: shared.appending(path: "Wrist"))
             }
         #endif

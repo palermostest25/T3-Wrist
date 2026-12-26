@@ -5,6 +5,7 @@
 //   DEVELOPMENT_TEAM = ABCDE12345
 
 WRIST_BUNDLE_ID = io.github.palermostest25.wrist
+// The apps work this name out from their bundle identifier, so keep the two in step.
 WRIST_APP_GROUP = group.$(WRIST_BUNDLE_ID)
 
 #include? "Signing.local.xcconfig"

@@ -70,7 +70,6 @@ targets:
         WKCompanionAppBundleIdentifier: $(WRIST_BUNDLE_ID)
         # Installs and runs without the iPhone app.
         WKRunsIndependentlyOfCompanionApp: true
-        WristAppGroup: $(WRIST_APP_GROUP)
         NSAppTransportSecurity: { NSAllowsLocalNetworking: true }
         CFBundleURLTypes: [{ CFBundleURLName: $(PRODUCT_BUNDLE_IDENTIFIER), CFBundleURLSchemes: [wrist] }]
   WristWidgets:
@@ -94,7 +93,6 @@ targets:
         CFBundleDisplayName: Wrist
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        WristAppGroup: $(WRIST_APP_GROUP)
         NSExtension: { NSExtensionPointIdentifier: com.apple.widgetkit-extension }
   WristUITests:
     type: bundle.ui-testing

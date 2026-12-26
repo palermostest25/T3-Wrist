@@ -35,7 +35,7 @@ The watch talks directly to your T3 Code server through T3 Connect. There is no 
 
 - Apple Watch with watchOS 11 or later, and an iPhone with iOS 18 or later for setup
 - T3 Code 0.1.16 or later with **T3 Connect** turned on for each environment
-- A Mac with Xcode 26 to install it, once. See [Install](docs/install.md)
+- An Apple Account and a computer to sign and install it. Xcode is optional. See [Install](docs/install.md)
 
 ## Get started
 

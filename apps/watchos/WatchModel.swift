@@ -31,7 +31,7 @@ final class WatchModel {
 
     init() {
         let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
-        cache = .standard(appGroup: Bundle.main.object(forInfoDictionaryKey: "WristAppGroup") as? String)
+        cache = .standard()
         connections = ConnectionStore(
             cache: cache, secrets: KeychainStore(service: "wrist.connections"), clientName: "Wrist on Apple Watch",
             clientVersion: version)

@@ -1,6 +1,12 @@
 # Install Wrist
 
-Apple only lets you install a watch app that is signed for you, so you build Wrist once with your own Apple Account. After that neither app needs your Mac.
+GitHub builds Wrist, but Apple only lets a device install an app that is signed with its owner's Apple Account. So there is one step on a computer: signing. After that Wrist runs without it.
+
+Pick a way:
+
+- **[Sideload the IPA](#sideload-the-ipa):** no Xcode, works on a Mac, Windows or Linux
+- **[Xcode](#with-xcode):** if you have it already
+- **[TestFlight](#with-testflight):** installs over the air, needs the paid membership
 
 | | Free Apple Account | Apple Developer Program (paid) |
 | --- | --- | --- |
@@ -9,6 +15,20 @@ Apple only lets you install a watch app that is signed for you, so you build Wri
 | TestFlight | No | Yes |
 
 For everyday use, the paid membership is the practical choice.
+
+## Sideload the IPA
+
+The tool must keep the watch app inside the IPA. Many tools remove it. [WatchBridge](https://github.com/AdminZachary/WatchBridge) is an open-source one made for this. It is not part of Wrist, and Wrist has **not been installed with it yet**. You sign in to it with your Apple Account, so read about it and decide whether you trust it.
+
+1. Download `Wrist-unsigned.ipa` from the [latest release](https://github.com/palermostest25/T3-Wrist/releases/latest), and WatchBridge from [its releases](https://github.com/AdminZachary/WatchBridge/releases/latest).
+2. Connect your iPhone with a cable, unlock it and trust the computer. Keep your watch unlocked and nearby.
+3. In WatchBridge, pair the watch and request **Developer Mode**. On the watch, open **Settings → Privacy & Security → Developer Mode**, turn it on, let the watch restart and confirm.
+4. Sign in with your Apple Account, choose `Wrist-unsigned.ipa` and install.
+5. On the iPhone, trust your certificate in **Settings → General → VPN & Device Management**, and turn on Developer Mode in **Settings → Privacy & Security**.
+
+With a free account you repeat step 4 within 7 days, or leave WatchBridge installed to renew by itself. Your sign-ins stay.
+
+If the complication always says **Open Wrist**, the tool couldn't add the app group that it needs. The app itself works without it.
 
 ## With Xcode
 
@@ -52,9 +72,9 @@ If you distribute it to other people, keep the name, icon and "unofficial" wordi
 
 Each [release](https://github.com/palermostest25/T3-Wrist/releases) has two compiled builds:
 
-- `Wrist-unsigned.ipa` is for people who sign apps with their own tools. It can't be installed as it is. Many sideloading tools drop the watch app, so Xcode or TestFlight is the reliable way.
+- `Wrist-unsigned.ipa` has the iPhone app, the watch app and the complication. It must be [signed as you install it](#sideload-the-ipa).
 - `Wrist-simulator.zip` has both apps for the iOS and watchOS simulators.
 
 ## Updates
 
-Pull the new version and run it again, or upload a new TestFlight build. Your sign-ins and settings stay, as long as the bundle identifier is the same. To go back, check out an older tag and run that.
+Install the new IPA the same way, pull the new version and run it again, or upload a new TestFlight build. Your sign-ins and settings stay, as long as the bundle identifier is the same. To go back, install an older release.
