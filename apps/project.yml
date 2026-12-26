@@ -1,0 +1,118 @@
+# Source of truth for Wrist.xcodeproj. After changing it, run scripts/generate-project.sh and commit both.
+name: Wrist
+options:
+  bundleIdPrefix: io.github.palermostest25
+  deploymentTarget: { iOS: "18.0", watchOS: "11.0" }
+  createIntermediateGroups: true
+  groupSortPosition: top
+configFiles:
+  Debug: config/Signing.xcconfig
+  Release: config/Signing.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: NO
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+packages:
+  WristKit: { path: .. }
+targets:
+  Wrist:
+    type: application
+    platform: iOS
+    sources: [ios, config/PrivacyInfo.xcprivacy]
+    dependencies:
+      - { package: WristKit, products: [T3Models, T3Authentication, T3Client, SharedStorage, WristCore, DesignSystem] }
+      - { target: WristWatch }
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: $(WRIST_BUNDLE_ID)
+      TARGETED_DEVICE_FAMILY: "1"
+      ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: config/Wrist-Info.plist
+      properties:
+        CFBundleDisplayName: Wrist
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        # Plain HTTP to this device itself, never to a remote host.
+        NSAppTransportSecurity: { NSAllowsLocalNetworking: true }
+  WristWatch:
+    type: application
+    platform: watchOS
+    sources: [watchos, config/PrivacyInfo.xcprivacy]
+    dependencies:
+      - { package: WristKit, products: [T3Models, T3Client, SharedStorage, WristCore, DesignSystem] }
+      - { target: WristWidgets }
+    settings:
+      PRODUCT_NAME: Wrist Watch App
+      PRODUCT_MODULE_NAME: WristWatch
+      PRODUCT_BUNDLE_IDENTIFIER: $(WRIST_BUNDLE_ID).watchkitapp
+      ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+      SKIP_INSTALL: YES
+    entitlements:
+      path: config/WristWatch.entitlements
+      properties:
+        com.apple.security.application-groups: [$(WRIST_APP_GROUP)]
+    info:
+      path: config/WristWatch-Info.plist
+      properties:
+        CFBundleDisplayName: Wrist
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false
+        WKApplication: true
+        WKCompanionAppBundleIdentifier: $(WRIST_BUNDLE_ID)
+        # Installs and runs without the iPhone app.
+        WKRunsIndependentlyOfCompanionApp: true
+        WristAppGroup: $(WRIST_APP_GROUP)
+        NSAppTransportSecurity: { NSAllowsLocalNetworking: true }
+        CFBundleURLTypes: [{ CFBundleURLName: $(PRODUCT_BUNDLE_IDENTIFIER), CFBundleURLSchemes: [wrist] }]
+  WristWidgets:
+    type: app-extension
+    platform: watchOS
+    sources: [widgets]
+    dependencies:
+      - { package: WristKit, products: [SharedStorage] }
+      - { sdk: WidgetKit.framework }
+      - { sdk: SwiftUI.framework }
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: $(WRIST_BUNDLE_ID).watchkitapp.widgets
+      SKIP_INSTALL: YES
+    entitlements:
+      path: config/WristWidgets.entitlements
+      properties:
+        com.apple.security.application-groups: [$(WRIST_APP_GROUP)]
+    info:
+      path: config/WristWidgets-Info.plist
+      properties:
+        CFBundleDisplayName: Wrist
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        WristAppGroup: $(WRIST_APP_GROUP)
+        NSExtension: { NSExtensionPointIdentifier: com.apple.widgetkit-extension }
+  WristUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [uitests/PhoneTests.swift]
+    dependencies: [{ target: Wrist }]
+    settings: { PRODUCT_BUNDLE_IDENTIFIER: $(WRIST_BUNDLE_ID).uitests, GENERATE_INFOPLIST_FILE: YES }
+  WristWatchUITests:
+    type: bundle.ui-testing
+    platform: watchOS
+    sources: [uitests/WatchTests.swift]
+    dependencies: [{ target: WristWatch }]
+    settings: { PRODUCT_BUNDLE_IDENTIFIER: $(WRIST_BUNDLE_ID).watchuitests, GENERATE_INFOPLIST_FILE: YES }
+schemes:
+  Wrist:
+    build: { targets: { Wrist: all } }
+    test: { targets: [WristUITests] }
+    archive: { config: Release }
+  WristWatch:
+    build: { targets: { WristWatch: all } }
+    test: { targets: [WristWatchUITests] }

@@ -1,0 +1,10 @@
+// Bundle identifiers and signing. To run Wrist on your own devices, create Signing.local.xcconfig
+// next to this file (git ignores it) and set your own values, for example:
+//
+//   WRIST_BUNDLE_ID = com.example.wrist
+//   DEVELOPMENT_TEAM = ABCDE12345
+
+WRIST_BUNDLE_ID = io.github.palermostest25.wrist
+WRIST_APP_GROUP = group.$(WRIST_BUNDLE_ID)
+
+#include? "Signing.local.xcconfig"
