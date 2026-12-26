@@ -181,10 +181,12 @@ final class PhoneModel {
         watch.send(WatchContext(connections: entries, preferences: preferences))
     }
 
-    /// The watch app was reinstalled, or missed a delivery.
-    func redeliver() {
+    /// The watch app was reinstalled, or missed a delivery. The system drops deliveries made before the
+    /// watch app is installed, so `onlyMissing` sends what the watch has not confirmed.
+    func redeliver(onlyMissing: Bool = false) {
         syncWatch()
-        for authorization in watchAuthorizations {
+        let confirmed = Set(onlyMissing ? watch.status?.checks.map(\.grantID) ?? [] : [])
+        for authorization in watchAuthorizations where !confirmed.contains(authorization.connection.grantID) {
             guard let token = watchSecrets.secret(for: authorization.id.uuidString) else { continue }
             watch.deliver(WatchGrant(connection: authorization.connection, token: token))
         }
@@ -203,6 +205,7 @@ final class PhoneModel {
             let started = Date()
             let descriptor = try await oauth.descriptor()
             add("Server", .passed, "T3 Code \(descriptor.serverVersion), \(Int(Date().timeIntervalSince(started) * 1000)) ms")
+            add("Route", .passed, Endpoint.isT3Connect(connection.endpoint) ? "T3 Connect" : "The server’s own address")
             add(
                 "One-tap approval", descriptor.supports("mcpHostedApproval") ? .passed : .skipped,
                 descriptor.supports("mcpHostedApproval") ? "Available with T3 Connect" : "Needs a newer T3 Code. Pairing codes still work.")

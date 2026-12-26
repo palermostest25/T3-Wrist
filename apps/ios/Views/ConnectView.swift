@@ -7,10 +7,13 @@ import T3Models
 struct ConnectView: View {
     @Environment(PhoneModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
     @State private var address = ""
     @State private var connection: Connection?
     @State private var isWorking = false
     @State private var problem: String?
+    /// An address outside T3 Connect, until the person decides about it.
+    @State private var ownAddress: URL?
 
     var body: some View {
         NavigationStack {
@@ -29,15 +32,22 @@ struct ConnectView: View {
             .overlay { if isWorking { ProgressView().controlSize(.large) } }
         }
         .interactiveDismissDisabled(isWorking)
+        .alert("Not a T3 Connect address", isPresented: Binding(get: { ownAddress != nil }, set: { if !$0 { ownAddress = nil } }), presenting: ownAddress) { endpoint in
+            Button("Open app.t3.codes") { openURL(URL(string: "https://app.t3.codes/settings/connections")!) }
+            Button("Use it anyway") { connect(to: endpoint) }
+            Button("Cancel", role: .cancel) {}
+        } message: { endpoint in
+            Text("\(endpoint.host() ?? "This") is your server’s own address, so the watch would skip T3 Connect. Copy the MCP URL from app.t3.codes to go through T3 Connect.")
+        }
     }
 
     @ViewBuilder private var addressStep: some View {
         Section {
-            Step(number: 1, text: "Open T3 Code on your computer or [on the web](https://app.t3.codes), then **Settings → Environments**.")
+            Step(number: 1, text: "Open [app.t3.codes](https://app.t3.codes), sign in to T3 Connect and go to **Settings → Environments**.")
             Step(number: 2, text: "Open your environment’s menu and choose **Copy MCP URL**.")
             Step(number: 3, text: "Paste it here. Copying on a nearby Mac works too.")
         } footer: {
-            Text("The environment needs T3 Connect turned on, so your watch can reach it from anywhere.")
+            Text("Copying from the T3 Code desktop app works too. The environment needs T3 Connect turned on, so your watch can reach it from anywhere without a VPN.")
         }
         Section {
             HStack {
@@ -73,10 +83,14 @@ struct ConnectView: View {
     }
 
     private func connect() {
-        run {
+        do {
             let endpoint = try Endpoint.normalize(address)
-            connection = try await model.connect(to: endpoint)
-        }
+            if Endpoint.isT3Connect(endpoint) || Endpoint.isLoopback(endpoint) { connect(to: endpoint) } else { ownAddress = endpoint }
+        } catch { problem = error.localizedDescription }
+    }
+
+    private func connect(to endpoint: URL) {
+        run { connection = try await model.connect(to: endpoint) }
     }
 
     private func authorizeWatch(_ connection: Connection) {

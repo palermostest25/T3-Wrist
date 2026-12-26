@@ -76,7 +76,8 @@ final class WatchLink: NSObject {
         isAppInstalled = snapshot.isAppInstalled
         isActivated = snapshot.isActivated
         pendingDeliveries = snapshot.pending
-        if let unsent { send(unsent) } else if appeared { model?.syncWatch() }
+        if let unsent { send(unsent) }
+        if appeared, snapshot.pending == 0 { model?.redeliver(onlyMissing: true) }
     }
 }
 
@@ -85,8 +86,9 @@ extension WatchLink: WCSessionDelegate {
         let snapshot = Snapshot(session)
         let status = WatchWire.decode(WatchStatus.self, from: session.receivedApplicationContext, key: WatchWire.status)
         Task { @MainActor in
-            update(snapshot)
+            // First, because it says which sign-ins the watch already has.
             self.status = status ?? self.status
+            update(snapshot)
         }
     }
 

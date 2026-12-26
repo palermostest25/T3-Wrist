@@ -40,7 +40,7 @@ The watch talks directly to your T3 Code server through T3 Connect. There is no 
 ## Get started
 
 1. [Install Wrist](docs/install.md) on your iPhone and watch.
-2. In T3 Code on your computer or at [app.t3.codes](https://app.t3.codes), open **Settings → Environments**, open your environment's menu and choose **Copy MCP URL**.
+2. Open [app.t3.codes](https://app.t3.codes) or the T3 Code desktop app, sign in to T3 Connect and go to **Settings → Environments**. Open your environment's menu and choose **Copy MCP URL**.
 3. Open Wrist on your iPhone, paste the address and approve access.
 4. Tap **Authorize Apple Watch** and choose **Full access** if you want to message every thread.
 5. Open Wrist on your watch.

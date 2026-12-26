@@ -40,6 +40,10 @@ struct WelcomeView: View {
                 Button(asked ? "Asked iPhone" : "Already signed in?") {
                     model.link.requestSignIns()
                     asked = true
+                    Task {
+                        try? await Task.sleep(for: .seconds(10))
+                        asked = false
+                    }
                 }
                 .font(.footnote)
                 .disabled(asked)

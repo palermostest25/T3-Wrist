@@ -1,5 +1,6 @@
 import DesignSystem
 import SwiftUI
+import T3Authentication
 import T3Models
 
 struct EnvironmentView: View {
@@ -17,6 +18,7 @@ struct EnvironmentView: View {
             List {
                 Section {
                     EnvironmentRow(connection: connection)
+                    LabeledContent("Route", value: Endpoint.isT3Connect(connection.endpoint) ? "T3 Connect" : "Own address")
                     TextField(connection.serverLabel, text: $label)
                         .onSubmit { model.rename(connection, to: label) }
                         .accessibilityLabel("Name on this iPhone and watch")

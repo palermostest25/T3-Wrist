@@ -66,6 +66,9 @@ extension PhoneLink: WCSessionDelegate {
         Task { @MainActor in activated(context) }
     }
 
+    /// Wrist was installed on the iPhone after the watch.
+    nonisolated func sessionCompanionAppInstalledDidChange(_ session: WCSession) { sessionReachabilityDidChange(session) }
+
     /// The iPhone came near. Without a sign-in, ask for one again.
     nonisolated func sessionReachabilityDidChange(_ session: WCSession) {
         guard session.isReachable else { return }

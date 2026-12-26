@@ -4,11 +4,15 @@
 
 The watch reaches your server through T3 Connect, so turn it on for every environment you want on your wrist: in T3 Code, open **Settings → Sharing & access**. On a server without a screen, `t3 up --connect` does the same. It gives your server a public `https://` address that only approved apps can use, so you need no VPN and no open ports, on the server or on the watch.
 
-Any other `https://` address that reaches the server works too. Plain `http://` addresses are refused.
+The address you connect should end in `t3coderelay.com`. That is your environment's T3 Connect tunnel, the same one the T3 Code apps use.
+
+### Docker, or a server with its own domain
+
+Nothing changes: turn on T3 Connect inside the container and copy the MCP URL from `app.t3.codes`. If you copy it from a web UI on your own domain, you may get that domain instead. Wrist then tells you and lets you go back. It only uses your own domain if you choose to.
 
 ## Connect the iPhone
 
-1. Open T3 Code on your computer or at [app.t3.codes](https://app.t3.codes). T3 Code's phone app doesn't show this address. Go to **Settings → Environments**, open your environment's menu and choose **Copy MCP URL**.
+1. Open [app.t3.codes](https://app.t3.codes) or the T3 Code desktop app and sign in to T3 Connect. T3 Code's phone app doesn't show this address. Go to **Settings → Environments**, open your environment's menu and choose **Copy MCP URL**.
 2. In Wrist, tap **Connect to T3 Code** and paste it.
 3. T3 Code's approval page opens. **Read only** is enough for the iPhone.
 
@@ -32,7 +36,7 @@ The sign-in travels to the watch over Apple's encrypted link between your device
 
 ## More environments
 
-T3 Code has no way for an app to list the environments on your account, so connect each one with its own MCP URL.
+The official apps sign in to your T3 Connect account and list everything on it. T3 Code doesn't offer that sign-in to outside apps, and Wrist won't pose as an official one, so connect each environment once with its own MCP URL. The connection itself takes the same T3 Connect tunnel.
 
 There is a shortcut. Environments you linked in T3 Code (`t3 environment link`) appear by themselves, because your server passes requests on to them.
 

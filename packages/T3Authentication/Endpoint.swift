@@ -42,6 +42,13 @@ public enum Endpoint {
         return url
     }
 
+    /// Whether the address is a T3 Connect tunnel, which works from any network, rather than the server's own.
+    public static func isT3Connect(_ url: URL) -> Bool {
+        url.scheme == "https" && url.host()?.lowercased().hasSuffix(".t3coderelay.com") == true
+    }
+
+    public static func isLoopback(_ url: URL) -> Bool { url.host().map(loopbackHosts.contains) ?? false }
+
     public static func origin(of url: URL) -> String {
         var components = URLComponents()
         components.scheme = url.scheme

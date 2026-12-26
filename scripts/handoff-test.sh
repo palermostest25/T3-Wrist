@@ -1,6 +1,6 @@
 #!/bin/sh
-# Signs in on an iPhone simulator while Wrist is open on its paired watch simulator, then checks that
-# the watch received its own sign-in and loads threads with it.
+# Signs in on an iPhone simulator, then checks that its paired watch simulator receives the watch's
+# own sign-in and loads threads with it.
 set -eu
 cd "$(dirname "$0")/.."
 eval "$(xcrun simctl list pairs -j | python3 -c '
@@ -8,7 +8,6 @@ import json, sys
 pairs = [p for p in json.load(sys.stdin)["pairs"].values() if "unavailable" not in p["state"]]
 sys.exit("No paired simulators") if not pairs else print("watch=%s phone=%s" % (pairs[-1]["watch"]["udid"], pairs[-1]["phone"]["udid"]))')"
 out=build/handoff
-products=build/DerivedData/Build/Products
 rm -rf "$out"
 mkdir -p "$out"
 python3 tests/stub_server.py 8787 &
@@ -39,11 +38,7 @@ xcrun simctl bootstatus "$phone" -b >/dev/null
 xcrun simctl bootstatus "$watch" -b >/dev/null
 xcode build-for-testing Wrist "iOS Simulator" "$phone"
 xcode build-for-testing WristWatch "watchOS Simulator" "$watch"
-xcrun simctl install "$phone" "$products/Debug-iphonesimulator/Wrist.app"
-app="$products/Debug-watchsimulator/Wrist Watch App.app"
-xcrun simctl install "$watch" "$app"
-xcrun simctl launch "$watch" "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")"
-xcrun simctl list pairs
-
 check Wrist "iOS Simulator" "$phone" WristUITests/PhoneTests/testHandoffToWatch
+# XCTest closed the iPhone app. A real watch can wake it, a simulator needs it open.
+xcrun simctl launch "$phone" "$(plutil -extract CFBundleIdentifier raw build/DerivedData/Build/Products/Debug-iphonesimulator/Wrist.app/Info.plist)"
 check WristWatch "watchOS Simulator" "$watch" WristWatchUITests/WatchTests/testHandoffFromIPhone

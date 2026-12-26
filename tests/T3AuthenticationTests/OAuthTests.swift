@@ -14,6 +14,12 @@ import Testing
     ])
     func normalizes(_ input: String) throws { #expect(try Endpoint.normalize(input).absoluteString == "https://env.example.com/mcp") }
 
+    @Test func knowsT3ConnectAddresses() {
+        #expect(Endpoint.isT3Connect(URL(string: "https://prod-abc.t3coderelay.com/mcp")!))
+        #expect(!Endpoint.isT3Connect(URL(string: "https://code.example.com/mcp")!))
+        #expect(!Endpoint.isT3Connect(URL(string: "https://t3coderelay.com.example.com/mcp")!))
+    }
+
     @Test func allowsLoopbackOnly() throws {
         #expect(try Endpoint.normalize("http://127.0.0.1:3773/mcp").absoluteString == "http://127.0.0.1:3773/mcp")
         #expect(throws: EndpointError.insecure) { try Endpoint.normalize("http://192.168.1.10:3773") }

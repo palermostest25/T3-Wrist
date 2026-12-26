@@ -9,11 +9,13 @@ final class WatchTests: XCTestCase {
         continueAfterFailure = false
         app = XCUIApplication()
         // scripts/handoff-test.sh leaves the sign-in to the paired iPhone instead.
-        if name.contains("Handoff") {
-            app.activate()
-        } else {
-            app.launchEnvironment["WRIST_STUB_PORT"] = "8787"
-            app.launch()
+        let isHandoff = name.contains("Handoff")
+        if !isHandoff { app.launchEnvironment["WRIST_STUB_PORT"] = "8787" }
+        app.launch()
+        // The simulators take a while to notice each other's apps, so ask like a person would.
+        let ask = app.buttons["Already signed in?"]
+        for _ in 0..<30 where isHandoff && !row("Migrate the orders table").waitForExistence(timeout: 10) {
+            if ask.exists, ask.isEnabled { ask.tap() }
         }
         // Threads that wait for someone come first, and this one always does.
         XCTAssertTrue(row("Migrate the orders table").waitForExistence(timeout: 90))
@@ -76,7 +78,11 @@ final class WatchTests: XCTestCase {
 
     private func open(_ title: String) {
         reveal(row(title))
-        row(title).tap()
+        // A tap right after launch can get lost.
+        for _ in 0..<3 {
+            row(title).tap()
+            if app.navigationBars["Threads"].waitForNonExistence(timeout: 5) { break }
+        }
     }
 
     private func row(_ title: String) -> XCUIElement {
