@@ -1,6 +1,10 @@
 import Foundation
 import SharedStorage
+import os
 import WatchConnectivity
+
+/// State only, never content.
+private let log = Logger(subsystem: "wrist", category: "link")
 
 /// Receives sign-ins and settings from the iPhone. Nothing else depends on it: once a sign-in has
 /// arrived, the watch talks to T3 Code by itself.
@@ -21,13 +25,15 @@ final class PhoneLink: NSObject {
     /// Asks the iPhone to deliver sign-ins again, which it needs to after a reinstall.
     func requestSignIns() {
         let session = WCSession.default
+        log.notice("asking for sign-ins, activated: \(session.activationState == .activated), reachable: \(session.isReachable), companion installed: \(session.isCompanionAppInstalled)")
         guard session.activationState == .activated else { return }
         guard session.isReachable else {
             session.transferUserInfo([WatchWire.hello: true])
             return
         }
         // Wakes the iPhone app if it is closed. The handler runs on a background queue.
-        session.sendMessage([WatchWire.hello: true], replyHandler: nil) { @Sendable _ in
+        session.sendMessage([WatchWire.hello: true], replyHandler: nil) { @Sendable error in
+            log.error("asking failed: \((error as NSError).code)")
             WCSession.default.transferUserInfo([WatchWire.hello: true])
         }
     }
@@ -47,6 +53,7 @@ final class PhoneLink: NSObject {
     }
 
     private func received(_ grant: WatchGrant) {
+        log.notice("received a sign-in")
         model?.apply(grant)
         sendStatus()
     }

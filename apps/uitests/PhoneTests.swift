@@ -71,7 +71,11 @@ final class PhoneTests: XCTestCase {
         proceed.tap()
         let page = app.webViews.descendants(matching: .any)["Approve"].firstMatch
         XCTAssertTrue(page.waitForExistence(timeout: 60))
-        page.tap()
+        // Safari ignores taps for a moment after it draws a page.
+        for _ in 0..<5 where page.exists {
+            page.tap()
+            if page.waitForNonExistence(timeout: 8) { break }
+        }
     }
 
     private func capture(_ app: XCUIApplication, _ name: String) {

@@ -30,7 +30,7 @@ check() {
     for device in "$phone" "$watch"; do
         echo "--- WatchConnectivity on $device"
         xcrun simctl spawn "$device" log show --last 15m --style compact --info --debug \
-            --predicate 'process CONTAINS "Wrist" AND subsystem == "com.apple.wcsession"' | grep -v flush | tail -80
+            --predicate 'subsystem == "wrist" OR (process CONTAINS "Wrist" AND senderImagePath CONTAINS "WatchConnectivity")' | grep -v flush | tail -80
     done
     exit $status
 }

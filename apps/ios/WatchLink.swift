@@ -1,7 +1,11 @@
 import Foundation
 import Observation
+import os
 import SharedStorage
 import WatchConnectivity
+
+/// State only, never content.
+private let log = Logger(subsystem: "wrist", category: "link")
 
 /// The iPhone's side of the link: it delivers sign-ins and settings and hears how the watch is doing.
 @MainActor @Observable
@@ -39,8 +43,10 @@ final class WatchLink: NSObject {
     /// near, even if this app closes.
     func deliver(_ grant: WatchGrant) {
         guard isActivated else { return }
+        log.notice("deliver, reachable: \(WCSession.default.isReachable)")
         guard WCSession.default.isReachable else { return queue(grant) }
-        WCSession.default.sendMessage(WatchWire.encode(grant, as: WatchWire.grant), replyHandler: nil) { @Sendable [weak self] _ in
+        WCSession.default.sendMessage(WatchWire.encode(grant, as: WatchWire.grant), replyHandler: nil) { @Sendable [weak self] error in
+            log.error("deliver failed: \((error as NSError).code)")
             Task { @MainActor in self?.queue(grant) }
         }
     }
@@ -64,6 +70,7 @@ final class WatchLink: NSObject {
     }
 
     private func update(_ snapshot: Snapshot) {
+        log.notice("activated: \(snapshot.isActivated), paired: \(snapshot.isPaired), installed: \(snapshot.isAppInstalled)")
         let appeared = snapshot.isAppInstalled && !isAppInstalled
         isPaired = snapshot.isPaired
         isAppInstalled = snapshot.isAppInstalled
@@ -102,6 +109,7 @@ extension WatchLink: WCSessionDelegate {
 
     private nonisolated func receive(_ userInfo: [String: Any]) {
         guard userInfo[WatchWire.hello] != nil else { return }
+        log.notice("the watch asked for its sign-ins")
         Task { @MainActor in model?.redeliver() }
     }
 

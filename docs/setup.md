@@ -2,7 +2,7 @@
 
 ## Turn on T3 Connect
 
-The watch reaches your server through T3 Connect, so turn it on for every environment you want on your wrist: in T3 Code, open **Settings → Sharing & access**. On a server without a screen, `t3 up --connect` does the same. Your server needs no open ports.
+The watch reaches your server through T3 Connect, so turn it on for every environment you want on your wrist: in T3 Code, open **Settings → Sharing & access**. On a server without a screen, `t3 up --connect` does the same. It gives your server a public `https://` address that only approved apps can use, so you need no VPN and no open ports, on the server or on the watch.
 
 Any other `https://` address that reaches the server works too. Plain `http://` addresses are refused.
 

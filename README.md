@@ -12,7 +12,7 @@ Read and reply to your [T3 Code](https://t3.codes) agents from Apple Watch, over
   <img src="docs/images/iphone-home.png" width="180" alt="The iPhone setup app">
 </p>
 
-The watch talks directly to your T3 Code server through T3 Connect. There is no Wrist server, no extra AI subscription and no Mac to keep running. Your agents, code and keys stay on your T3 Code host.
+The watch talks directly to your T3 Code server through T3 Connect. There is no VPN to set up, no Wrist server, no extra AI subscription and no Mac to keep running. Your agents, code and keys stay on your T3 Code host.
 
 ## What it does
 
