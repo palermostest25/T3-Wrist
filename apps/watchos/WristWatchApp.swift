@@ -15,7 +15,6 @@ struct WristWatchApp: App {
         WindowGroup {
             RootView()
                 .environment(model)
-                .tint(Color(Tokens.primaryText))
                 .onOpenURL { model.open($0) }
         }
         .onChange(of: scenePhase, initial: true) { _, phase in

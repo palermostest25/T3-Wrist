@@ -123,7 +123,6 @@
 		2E0684BD5C1D45865C097865 /* PhoneTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneTests.swift; sourceTree = "<group>"; };
 		300C529F1E51A35F96227B9F /* PhoneModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneModel.swift; sourceTree = "<group>"; };
 		3392FFED96AC076EC2B7C758 /* ConnectView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectView.swift; sourceTree = "<group>"; };
-		383EC132177A415C0DE25267 /* wrist */ = {isa = PBXFileReference; lastKnownFileType = folder; name = wrist; path = ..; sourceTree = SOURCE_ROOT; };
 		383F61555D6158F9D5F414EC /* NewThreadView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewThreadView.swift; sourceTree = "<group>"; };
 		4AD88EFAD19FDB4269B97EF6 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		4C9EC4872865ADB185EF442E /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
@@ -143,6 +142,7 @@
 		BC2835C87098BCBF20374D5E /* InboxView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InboxView.swift; sourceTree = "<group>"; };
 		BD6F5343AB822052186D7F98 /* WatchModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchModel.swift; sourceTree = "<group>"; };
 		C204DA361A9278B48D97B1E8 /* PreferencesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferencesView.swift; sourceTree = "<group>"; };
+		C6CDFD9E590803141704928F /* T3-Wrist */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "T3-Wrist"; path = ..; sourceTree = SOURCE_ROOT; };
 		DD463B889B116BACDA061755 /* DiagnosticsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosticsView.swift; sourceTree = "<group>"; };
 		DFD890F5F520842C6B416F9A /* Wrist.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Wrist.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		E887628260504D6593165F57 /* Notifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notifications.swift; sourceTree = "<group>"; };
@@ -281,7 +281,7 @@
 		A361854FCA7ACEB265DA658F /* Packages */ = {
 			isa = PBXGroup;
 			children = (
-				383EC132177A415C0DE25267 /* wrist */,
+				C6CDFD9E590803141704928F /* T3-Wrist */,
 			);
 			name = Packages;
 			sourceTree = "<group>";

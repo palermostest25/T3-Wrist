@@ -94,7 +94,7 @@ struct ConversationRow: View {
                 }
                 Text(conversation.thread.title)
                     .fontWeight(isUnread || conversation.state.needsAttention ? .semibold : .regular)
-                    .lineLimit(1)
+                    .lineLimit(2)
             }
             Text(summary)
                 .font(.footnote)

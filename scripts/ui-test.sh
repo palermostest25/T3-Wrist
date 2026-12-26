@@ -25,4 +25,8 @@ xcodebuild test -project apps/Wrist.xcodeproj -scheme "$scheme" -destination "pl
     -derivedDataPath build/DerivedData -resultBundlePath "$out/result.xcresult" -parallel-testing-enabled NO \
     CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual -quiet || status=$?
 xcrun xcresulttool export attachments --path "$out/result.xcresult" --output-path "$out/screenshots" || true
+# Says which assertion failed. The quiet log only names the test.
+xcrun xcresulttool get test-results summary --path "$out/result.xcresult" --compact |
+    python3 -c 'import json, sys
+for f in json.load(sys.stdin).get("testFailures", []): print("error:", f["testName"], f["failureText"])'
 exit $status

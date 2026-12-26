@@ -27,15 +27,15 @@ jobs:
       - run: xcodebuild -version && xcrun simctl list devices available
       - name: Package tests
         run: swift test
+      - name: Release build for devices, unsigned
+        run: >
+          xcodebuild build -project apps/Wrist.xcodeproj -scheme Wrist -configuration Release
+          -destination generic/platform=iOS -derivedDataPath build/Release CODE_SIGNING_ALLOWED=NO -quiet
       - name: Project is up to date
         run: |
           brew install --quiet xcodegen
           scripts/generate-project.sh
           git diff --exit-code apps
-      - name: Release build for devices, unsigned
-        run: >
-          xcodebuild build -project apps/Wrist.xcodeproj -scheme Wrist -configuration Release
-          -destination generic/platform=iOS -derivedDataPath build/Release CODE_SIGNING_ALLOWED=NO -quiet
 
   ui:
     name: UI (${{ matrix.device }})

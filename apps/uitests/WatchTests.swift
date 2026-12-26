@@ -10,12 +10,12 @@ final class WatchTests: XCTestCase {
         app = XCUIApplication()
         app.launchEnvironment["WRIST_STUB_PORT"] = "8787"
         app.launch()
-        XCTAssertTrue(row("Fix the login redirect").waitForExistence(timeout: 60))
+        XCTAssertTrue(row("Choose a deploy target").waitForExistence(timeout: 60))
     }
 
     func testReplyToAThread() {
         capture("1-threads")
-        row("Fix the login redirect").tap()
+        open("Fix the login redirect")
         XCTAssertTrue(text("214 tests pass").waitForExistence(timeout: 20))
         reveal(app.buttons["Quick replies"])
         capture("2-conversation")
@@ -28,7 +28,7 @@ final class WatchTests: XCTestCase {
     }
 
     func testAnswerAQuestion() {
-        row("Choose a deploy target").tap()
+        open("Choose a deploy target")
         let staging = app.buttons.containing(NSPredicate(format: "label CONTAINS 'Staging'")).firstMatch
         XCTAssertTrue(staging.waitForExistence(timeout: 20))
         capture("5-question")
@@ -43,15 +43,13 @@ final class WatchTests: XCTestCase {
     }
 
     func testApprovalIsExplained() {
-        reveal(row("Migrate the orders table"))
-        row("Migrate the orders table").tap()
+        open("Migrate the orders table")
         XCTAssertTrue(text("approval").waitForExistence(timeout: 20))
         capture("6-approval")
     }
 
     func testVoiceModeOpens() {
-        row("Fix the login redirect").tap()
-        XCTAssertTrue(app.buttons["Voice"].waitForExistence(timeout: 20))
+        open("Fix the login redirect")
         reveal(app.buttons["Voice"])
         app.buttons["Voice"].tap()
         sleep(2)
@@ -64,6 +62,11 @@ final class WatchTests: XCTestCase {
         capture("8-new-thread")
     }
 
+    private func open(_ title: String) {
+        reveal(row(title))
+        row(title).tap()
+    }
+
     private func row(_ title: String) -> XCUIElement {
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
     }
@@ -73,7 +76,8 @@ final class WatchTests: XCTestCase {
     }
 
     private func reveal(_ element: XCUIElement) {
-        for _ in 0..<8 where !element.isHittable { app.swipeUp(velocity: .slow) }
+        // Lists only build the rows near the screen, so a row may not exist until it is close.
+        for _ in 0..<8 where !(element.exists && element.isHittable) { app.swipeUp(velocity: .slow) }
         XCTAssertTrue(element.isHittable)
     }
 

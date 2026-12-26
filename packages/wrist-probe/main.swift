@@ -14,6 +14,8 @@ import WristCore
 //   wrist-probe https://<environment>/mcp                      sign in with a browser, then read
 //   wrist-probe <url> --send <threadId> "message"              message a thread and wait for the reply
 //   wrist-probe <url> --launch <projectId> "message"           start a thread and wait for the reply
+//   ... --model <instance> <model>                             the new thread's model
+//   ... --answer                                               answer a question with its first option
 //   wrist-probe <url> --pairing-code <code> --access <level>   sign in without a browser (tests only)
 //
 // It revokes its own access when it ends.
@@ -110,6 +112,12 @@ guard CommandLine.arguments.count > 1 else { fail("usage: wrist-probe <mcp-url> 
         let line = "\(conversation.state.label): \(conversation.activity?.activityLabel ?? "-")"
         if line != lastLine { print("status     \(line)") }
         lastLine = line
+        if let request = conversation.question, CommandLine.arguments.contains("--answer") {
+            var draft = AnswerDraft()
+            for question in request.questions { if let first = question.options.first { draft.toggle(first, in: question) } }
+            guard let answers = draft.answers(to: request.questions) else { fail("the first options are not a full answer") }
+            print("question   \(request.questions.map(\.question)) -> \(answers), \(try await conversation.answer(request, answers))")
+        }
         try await Task.sleep(for: .seconds(2))
     } while (conversation.state.isBusy || conversation.items.count < 2) && Date() < deadline && !conversation.state.needsAttention
     for item in conversation.items.suffix(4) {

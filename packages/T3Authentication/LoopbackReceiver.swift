@@ -18,7 +18,6 @@
         public init(finishURL: URL) throws {
             let parameters = NWParameters.tcp
             parameters.requiredLocalEndpoint = .hostPort(host: .ipv4(.loopback), port: .any)
-            parameters.acceptLocalOnly = true
             listener = try NWListener(using: parameters)
             self.finishURL = finishURL
         }
@@ -85,7 +84,10 @@
                 ? "HTTP/1.1 302 Found\r\nLocation: \(finishURL.absoluteString)\r\n"
                 : "HTTP/1.1 404 Not Found\r\n"
             let reply = head + "Cache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
-            connection.send(content: Data(reply.utf8), completion: .contentProcessed { _ in connection.cancel() })
+            // Closes the sending side first, so the browser gets the whole reply before the connection ends.
+            connection.send(
+                content: Data(reply.utf8), contentContext: .finalMessage, isComplete: true,
+                completion: .contentProcessed { _ in connection.cancel() })
             if isCallback, let url { finish(.success(url)) }
         }
 
