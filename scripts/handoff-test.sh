@@ -23,6 +23,7 @@ run() {
         -derivedDataPath build/DerivedData -resultBundlePath "$out/$1.xcresult" -parallel-testing-enabled NO \
         CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual -quiet || status=$?
     xcrun xcresulttool export attachments --path "$out/$1.xcresult" --output-path "$out/screenshots/$1" || true
+    scripts/test-failures.sh "$out/$1.xcresult"
     [ $status = 0 ] || exit $status
 }
 run Wrist "iOS Simulator" "$phone" WristUITests/PhoneTests/testHandoffToWatch

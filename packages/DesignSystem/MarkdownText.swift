@@ -88,12 +88,19 @@
 
         var body: some View {
             let count = source.split(separator: "\n", omittingEmptySubsequences: false).count
-            Disclosure(title: "\(language ?? "Code") · \(count) \(count == 1 ? "line" : "lines")", symbol: "chevron.left.forwardslash.chevron.right") {
-                Text(source.count > 4_000 ? String(source.prefix(4_000)) + "\n…" : source)
-                    .font(.system(.caption2, design: .monospaced))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.bottom, 6)
+            if count <= 3, source.count <= 160 {
+                code.padding(8).background(Color(Tokens.card), in: .rect(cornerRadius: 9))
+            } else {
+                Disclosure(title: "\(language ?? "Code") · \(count) lines", symbol: "chevron.left.forwardslash.chevron.right") {
+                    code.padding(.bottom, 6)
+                }
             }
+        }
+
+        private var code: some View {
+            Text(source.count > 4_000 ? String(source.prefix(4_000)) + "\n…" : source)
+                .font(.system(.caption2, design: .monospaced))
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 

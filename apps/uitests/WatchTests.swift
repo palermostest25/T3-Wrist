@@ -12,7 +12,8 @@ final class WatchTests: XCTestCase {
         if !name.contains("Handoff") { app.launchEnvironment["WRIST_STUB_PORT"] = "8787" }
         app.launch()
         // Threads that wait for someone come first, and this one always does.
-        XCTAssertTrue(row("Migrate the orders table").waitForExistence(timeout: 90))
+        // A freshly paired simulator also takes minutes to start its first app.
+        XCTAssertTrue(row("Migrate the orders table").waitForExistence(timeout: name.contains("Handoff") ? 300 : 90))
     }
 
     func testHandoffFromIPhone() { capture("9-handoff") }
@@ -35,8 +36,9 @@ final class WatchTests: XCTestCase {
         open("Choose a deploy target")
         let staging = app.buttons.containing(NSPredicate(format: "label CONTAINS 'Staging'")).firstMatch
         XCTAssertTrue(staging.waitForExistence(timeout: 20))
+        sleep(1)
+        XCTAssertTrue(staging.isHittable, "The question should be on screen when the thread opens")
         capture("5-question")
-        reveal(staging)
         staging.tap()
         let submit = app.buttons["Answer"]
         if submit.waitForExistence(timeout: 3) {
@@ -62,7 +64,7 @@ final class WatchTests: XCTestCase {
 
     func testNewThreadAndSettings() {
         app.buttons["New thread"].firstMatch.tap()
-        XCTAssertTrue(text("storefront").waitForExistence(timeout: 20))
+        XCTAssertTrue(text("Project").waitForExistence(timeout: 20))
         capture("8-new-thread")
     }
 

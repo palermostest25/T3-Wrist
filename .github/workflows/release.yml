@@ -1,0 +1,31 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tag matches the app version
+        run: grep -qF "MARKETING_VERSION: \"${GITHUB_REF_NAME#v}\"" apps/project.yml
+      - run: swift test
+      - name: Build
+        run: |
+          build() { xcodebuild build -project apps/Wrist.xcodeproj -configuration Release -derivedDataPath build/dd -quiet "$@"; }
+          build -scheme Wrist -destination generic/platform=iOS CODE_SIGNING_ALLOWED=NO
+          build -scheme Wrist -destination 'generic/platform=iOS Simulator' CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual
+          test -d "build/dd/Build/Products/Release-iphoneos/Wrist.app/Watch/Wrist Watch App.app/PlugIns/WristWidgets.appex"
+          mkdir -p build/ipa/Payload build/simulator
+          cp -R build/dd/Build/Products/Release-iphoneos/Wrist.app build/ipa/Payload/
+          (cd build/ipa && zip -qry ../Wrist-unsigned.ipa Payload)
+          cp -R build/dd/Build/Products/Release-iphonesimulator/Wrist.app build/simulator/
+          cp -R "build/simulator/Wrist.app/Watch/Wrist Watch App.app" build/simulator/
+          (cd build/simulator && zip -qry ../Wrist-simulator.zip .)
+          cd build && shasum -a 256 Wrist-unsigned.ipa Wrist-simulator.zip > SHA256SUMS
+      - name: Publish
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release create "$GITHUB_REF_NAME" --title "Wrist ${GITHUB_REF_NAME#v}" --notes-file docs/release-notes.md build/Wrist-unsigned.ipa build/Wrist-simulator.zip build/SHA256SUMS

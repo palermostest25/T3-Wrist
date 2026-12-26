@@ -33,9 +33,9 @@ struct ConnectView: View {
 
     @ViewBuilder private var addressStep: some View {
         Section {
-            Step(number: 1, text: "In the T3 Code app, open **Settings → Environments**.")
+            Step(number: 1, text: "Open T3 Code on your computer or [on the web](https://app.t3.codes), then **Settings → Environments**.")
             Step(number: 2, text: "Open your environment’s menu and choose **Copy MCP URL**.")
-            Step(number: 3, text: "Come back here and paste it.")
+            Step(number: 3, text: "Paste it here. Copying on a nearby Mac works too.")
         } footer: {
             Text("The environment needs T3 Connect turned on, so your watch can reach it from anywhere.")
         }

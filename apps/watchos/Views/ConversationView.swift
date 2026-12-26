@@ -30,7 +30,9 @@ struct ConversationView: View {
                     ApprovalCard(approval: store.approval, provider: store.detail?.providerInstanceId).id(Self.request)
                 }
                 StateLine(store: store) { isShowingActivity = true }
-                if store.canSend {
+                if store.question != nil {
+                    // T3 Code refuses messages until the question is answered.
+                } else if store.canSend {
                     Composer(draftKey: store.id.url.absoluteString, onVoice: { isSpeaking = true }, onSend: send)
                 } else {
                     Text("Read only. Message its parent thread instead.").font(.footnote).foregroundStyle(Color(Tokens.foregroundMuted))
@@ -52,9 +54,11 @@ struct ConversationView: View {
             // Follow new messages only for someone already reading the end.
             if isAtBottom, !waitsOnPerson { withAnimation { position.scrollTo(edge: .bottom) } }
         }
-        .onChange(of: waitsOnPerson, initial: true) {
-            // What waits for an answer comes first, above the composer.
-            if waitsOnPerson { position.scrollTo(id: Self.request, anchor: .top) }
+        .task(id: waitsOnPerson) {
+            // Starts at what waits for an answer, not at its end. The new card needs a moment to get its
+            // size, and scrolling before that lands in the wrong place.
+            guard waitsOnPerson, (try? await Task.sleep(for: .milliseconds(150))) != nil else { return }
+            position.scrollTo(id: Self.request, anchor: .top)
         }
         .onChange(of: store.state) { old, new in feedback(from: old, to: new) }
         .navigationTitle(store.title)
