@@ -100,7 +100,7 @@ final class WatchModel {
     func scheduleBackgroundCheck() {
         guard !connections.connections.isEmpty else { return }
         let interval: TimeInterval = inbox.conversations.contains { $0.state.isBusy } ? 15 * 60 : 45 * 60
-        WKApplication.shared().scheduleBackgroundRefresh(withPreferredDate: Date(timeIntervalSinceNow: interval), userInfo: nil) { _ in }
+        WKApplication.shared().scheduleBackgroundRefresh(withPreferredDate: Date(timeIntervalSinceNow: interval), userInfo: nil) { @Sendable _ in }
     }
 
     func backgroundCheck() async {

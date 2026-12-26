@@ -15,7 +15,7 @@ final class SignInCoordinator: NSObject, ASWebAuthenticationPresentationContextP
         let port = try await receiver.start()
         do {
             let pending = try await oauth.begin(clientName: clientName, redirectPort: port)
-            let session = ASWebAuthenticationSession(url: pending.authorizationURL, callback: .customScheme(Self.finishScheme)) { _, error in
+            let session = ASWebAuthenticationSession(url: pending.authorizationURL, callback: .customScheme(Self.finishScheme)) { @Sendable _, error in
                 // Closing the sheet ends the wait. After a real answer this does nothing.
                 if error != nil { Task { await receiver.stop() } }
             }

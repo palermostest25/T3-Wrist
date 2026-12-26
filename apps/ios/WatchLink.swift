@@ -40,7 +40,7 @@ final class WatchLink: NSObject {
     func deliver(_ grant: WatchGrant) {
         guard isActivated else { return }
         guard WCSession.default.isReachable else { return queue(grant) }
-        WCSession.default.sendMessage(WatchWire.encode(grant, as: WatchWire.grant), replyHandler: nil) { [weak self] _ in
+        WCSession.default.sendMessage(WatchWire.encode(grant, as: WatchWire.grant), replyHandler: nil) { @Sendable [weak self] _ in
             Task { @MainActor in self?.queue(grant) }
         }
     }

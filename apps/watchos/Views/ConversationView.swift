@@ -16,10 +16,15 @@ struct ConversationView: View {
     @State private var problem: String?
 
     var body: some View {
+        // The reader does the jumps to an item: `position` lines them up with the default bottom anchor.
+        ScrollViewReader { reader in conversation(reader) }
+    }
+
+    private func conversation(_ reader: ScrollViewProxy) -> some View {
         ScrollView {
             // Not lazy: a lazy stack guesses heights, and scrolling to a message or card then misses it.
             VStack(alignment: .leading, spacing: 10) {
-                if store.hasEarlier { earlierButton }
+                if store.hasEarlier { earlierButton(reader) }
                 if store.isCached || store.isOffline { cacheNotice }
                 ForEach(Array(store.items.enumerated()), id: \.element.id) { index, item in
                     if showsTime(at: index) { TimeDivider(date: item.updatedAt) }
@@ -39,7 +44,6 @@ struct ConversationView: View {
                     Text("Read only. Message its parent thread instead.").font(.footnote).foregroundStyle(Color(Tokens.foregroundMuted))
                 }
             }
-            .scrollTargetLayout()
             .padding(.horizontal, 5)
             .padding(.bottom, 18)
         }
@@ -59,7 +63,7 @@ struct ConversationView: View {
             // Starts at what waits for an answer, not at its end. The new card needs a moment to get its
             // size, and scrolling before that lands in the wrong place.
             guard waitsOnPerson, (try? await Task.sleep(for: .milliseconds(150))) != nil else { return }
-            position.scrollTo(id: Self.request, anchor: .top)
+            reader.scrollTo(Self.request, anchor: .top)
         }
         .onChange(of: store.state) { old, new in feedback(from: old, to: new) }
         .navigationTitle(store.title)
@@ -96,12 +100,12 @@ struct ConversationView: View {
         index == 0 || store.items[index].updatedAt.timeIntervalSince(store.items[index - 1].updatedAt) > 3600
     }
 
-    private var earlierButton: some View {
+    private func earlierButton(_ reader: ScrollViewProxy) -> some View {
         Button {
             let anchor = store.items.first?.id
             Task {
                 await store.loadEarlier()
-                if let anchor { position.scrollTo(id: anchor, anchor: .top) }
+                if let anchor { reader.scrollTo(anchor, anchor: .top) }
             }
         } label: {
             if store.isLoadingEarlier { ProgressView() } else { Text("Earlier messages").font(.footnote) }

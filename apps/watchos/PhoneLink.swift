@@ -26,8 +26,8 @@ final class PhoneLink: NSObject {
             session.transferUserInfo([WatchWire.hello: true])
             return
         }
-        // Wakes the iPhone app if it is closed.
-        session.sendMessage([WatchWire.hello: true], replyHandler: nil) { _ in
+        // Wakes the iPhone app if it is closed. The handler runs on a background queue.
+        session.sendMessage([WatchWire.hello: true], replyHandler: nil) { @Sendable _ in
             WCSession.default.transferUserInfo([WatchWire.hello: true])
         }
     }
