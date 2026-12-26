@@ -41,6 +41,10 @@ check Wrist "iOS Simulator" "$phone" WristUITests/PhoneTests/testHandoffToWatch
 # Only now: two simulators at once are too slow for the sign-in sheet on a CI machine.
 xcrun simctl bootstatus "$watch" -b >/dev/null
 xcode build-for-testing WristWatch "watchOS Simulator" "$watch"
+# Each simulator only learns that the other has the app when it is installed while both are running.
+products=build/DerivedData/Build/Products
+xcrun simctl install "$phone" "$products/Debug-iphonesimulator/Wrist.app"
+xcrun simctl install "$watch" "$products/Debug-iphonesimulator/Wrist.app/Watch/Wrist Watch App.app"
 # XCTest closed the iPhone app. A real watch can wake it, a simulator needs it open.
-xcrun simctl launch "$phone" "$(plutil -extract CFBundleIdentifier raw build/DerivedData/Build/Products/Debug-iphonesimulator/Wrist.app/Info.plist)"
+xcrun simctl launch "$phone" "$(plutil -extract CFBundleIdentifier raw "$products/Debug-iphonesimulator/Wrist.app/Info.plist")"
 check WristWatch "watchOS Simulator" "$watch" WristWatchUITests/WatchTests/testHandoffFromIPhone

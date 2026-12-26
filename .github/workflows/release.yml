@@ -11,7 +11,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Tag matches the app version
-        run: grep -qF "MARKETING_VERSION: \"${GITHUB_REF_NAME#v}\"" apps/project.yml
+        run: |
+          grep -qF "MARKETING_VERSION: \"${GITHUB_REF_NAME#v}\"" apps/project.yml
       - run: swift test
       - name: Build
         run: |
