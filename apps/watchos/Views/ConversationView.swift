@@ -10,6 +10,7 @@ struct ConversationView: View {
     @State var store: ConversationStore
     @State private var position = ScrollPosition(edge: .bottom)
     @State private var isAtBottom = true
+    @State private var hasOpened = false
     @State private var isShowingActivity = false
     @State private var isSpeaking = false
     @State private var isConfirmingStop = false
@@ -59,11 +60,12 @@ struct ConversationView: View {
             // Follow new messages only for someone already reading the end.
             if isAtBottom, !waitsOnPerson { withAnimation { position.scrollTo(edge: .bottom) } }
         }
-        .task(id: waitsOnPerson) {
-            // Starts at what waits for an answer, not at its end. The new card needs a moment to get its
-            // size, and scrolling before that lands in the wrong place.
-            guard waitsOnPerson, (try? await Task.sleep(for: .milliseconds(150))) != nil else { return }
-            reader.scrollTo(Self.request, anchor: .top)
+        .task(id: [store.items.isEmpty, waitsOnPerson]) {
+            // Opens at the newest message, or at the start of what waits for an answer. New content needs a
+            // moment to get its size, and scrolling before that lands in the wrong place.
+            guard !store.items.isEmpty || waitsOnPerson, (try? await Task.sleep(for: .milliseconds(150))) != nil else { return }
+            if waitsOnPerson { reader.scrollTo(Self.request, anchor: .top) } else if isAtBottom || !hasOpened { position.scrollTo(edge: .bottom) }
+            hasOpened = true
         }
         .onChange(of: store.state) { old, new in feedback(from: old, to: new) }
         .navigationTitle(store.title)

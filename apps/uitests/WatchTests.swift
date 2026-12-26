@@ -9,11 +9,14 @@ final class WatchTests: XCTestCase {
         continueAfterFailure = false
         app = XCUIApplication()
         // scripts/handoff-test.sh leaves the sign-in to the paired iPhone instead.
-        if !name.contains("Handoff") { app.launchEnvironment["WRIST_STUB_PORT"] = "8787" }
-        app.launch()
+        if name.contains("Handoff") {
+            app.activate()
+        } else {
+            app.launchEnvironment["WRIST_STUB_PORT"] = "8787"
+            app.launch()
+        }
         // Threads that wait for someone come first, and this one always does.
-        // A freshly paired simulator also takes minutes to start its first app.
-        XCTAssertTrue(row("Migrate the orders table").waitForExistence(timeout: name.contains("Handoff") ? 300 : 90))
+        XCTAssertTrue(row("Migrate the orders table").waitForExistence(timeout: 90))
     }
 
     /// setUp has already waited for the threads, which only load with the sign-in from the iPhone.
@@ -23,7 +26,9 @@ final class WatchTests: XCTestCase {
         capture("1-threads")
         open("Fix the login redirect")
         XCTAssertTrue(text("214 tests pass").waitForExistence(timeout: 20))
+        sleep(1)
         capture("2-conversation")
+        XCTAssertTrue(app.buttons["Quick replies"].isHittable, "A thread should open at its newest message")
         reveal(app.buttons["Quick replies"])
         app.buttons["Quick replies"].tap()
         XCTAssertTrue(app.buttons["Continue."].waitForExistence(timeout: 10))

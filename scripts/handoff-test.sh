@@ -1,6 +1,6 @@
 #!/bin/sh
-# Signs in on an iPhone simulator, then checks that its paired watch simulator receives the watch's
-# own sign-in and loads threads with it.
+# Signs in on an iPhone simulator while Wrist is open on its paired watch simulator, then checks that
+# the watch received its own sign-in and loads threads with it.
 set -eu
 cd "$(dirname "$0")/.."
 eval "$(xcrun simctl list pairs -j | python3 -c '
@@ -8,25 +8,42 @@ import json, sys
 pairs = [p for p in json.load(sys.stdin)["pairs"].values() if "unavailable" not in p["state"]]
 sys.exit("No paired simulators") if not pairs else print("watch=%s phone=%s" % (pairs[-1]["watch"]["udid"], pairs[-1]["phone"]["udid"]))')"
 out=build/handoff
+products=build/DerivedData/Build/Products
 rm -rf "$out"
 mkdir -p "$out"
 python3 tests/stub_server.py 8787 &
 stub=$!
 trap 'kill $stub' EXIT
+
+xcode() {
+    action=$1 scheme=$2 platform=$3 id=$4
+    shift 4
+    xcodebuild "$action" -project apps/Wrist.xcodeproj -scheme "$scheme" -destination "platform=$platform,id=$id" \
+        -derivedDataPath build/DerivedData CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual -quiet "$@"
+}
+check() {
+    status=0
+    xcode test-without-building "$1" "$2" "$3" -only-testing "$4" -resultBundlePath "$out/$1.xcresult" -parallel-testing-enabled NO || status=$?
+    xcrun xcresulttool export attachments --path "$out/$1.xcresult" --output-path "$out/screenshots/$1" || true
+    [ $status = 0 ] && return
+    scripts/test-failures.sh "$out/$1.xcresult"
+    for device in "$phone" "$watch"; do
+        echo "--- WatchConnectivity on $device"
+        xcrun simctl spawn "$device" log show --last 15m --style compact \
+            --predicate 'process CONTAINS "Wrist" AND subsystem == "com.apple.wcsession"' | tail -60
+    done
+    exit $status
+}
+
 xcrun simctl bootstatus "$phone" -b >/dev/null
 xcrun simctl bootstatus "$watch" -b >/dev/null
+xcode build-for-testing Wrist "iOS Simulator" "$phone"
+xcode build-for-testing WristWatch "watchOS Simulator" "$watch"
+xcrun simctl install "$phone" "$products/Debug-iphonesimulator/Wrist.app"
+app="$products/Debug-watchsimulator/Wrist Watch App.app"
+xcrun simctl install "$watch" "$app"
+xcrun simctl launch "$watch" "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")"
 xcrun simctl list pairs
 
-run() {
-    status=0
-    xcodebuild test -project apps/Wrist.xcodeproj -scheme "$1" -destination "platform=$2,id=$3" -only-testing "$4" \
-        -derivedDataPath build/DerivedData -resultBundlePath "$out/$1.xcresult" -parallel-testing-enabled NO \
-        CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual -quiet || status=$?
-    xcrun xcresulttool export attachments --path "$out/$1.xcresult" --output-path "$out/screenshots/$1" || true
-    scripts/test-failures.sh "$out/$1.xcresult"
-    [ $status = 0 ] || exit $status
-}
-run Wrist "iOS Simulator" "$phone" WristUITests/PhoneTests/testHandoffToWatch
-# XCTest closed the app. On a real iPhone the watch can wake it, a simulator needs it open.
-xcrun simctl launch "$phone" "$(xcrun simctl listapps "$phone" | grep -oE '"[A-Za-z0-9.-]+\.wrist"' | head -1 | tr -d '"')"
-run WristWatch "watchOS Simulator" "$watch" WristWatchUITests/WatchTests/testHandoffFromIPhone
+check Wrist "iOS Simulator" "$phone" WristUITests/PhoneTests/testHandoffToWatch
+check WristWatch "watchOS Simulator" "$watch" WristWatchUITests/WatchTests/testHandoffFromIPhone
