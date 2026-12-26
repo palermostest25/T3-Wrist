@@ -51,8 +51,21 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: scripts/ui-test.sh "${{ matrix.scheme }}" "${{ matrix.device }}"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: screenshots ${{ matrix.device }}
           path: build/*/screenshots
+
+  handoff:
+    name: iPhone to watch sign-in
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - run: scripts/handoff-test.sh
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: screenshots handoff
+          path: build/handoff/screenshots

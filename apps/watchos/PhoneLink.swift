@@ -20,8 +20,16 @@ final class PhoneLink: NSObject {
 
     /// Asks the iPhone to deliver sign-ins again, which it needs to after a reinstall.
     func requestSignIns() {
-        guard WCSession.default.activationState == .activated else { return }
-        WCSession.default.transferUserInfo([WatchWire.hello: true])
+        let session = WCSession.default
+        guard session.activationState == .activated else { return }
+        guard session.isReachable else {
+            session.transferUserInfo([WatchWire.hello: true])
+            return
+        }
+        // Wakes the iPhone app if it is closed.
+        session.sendMessage([WatchWire.hello: true], replyHandler: nil) { _ in
+            WCSession.default.transferUserInfo([WatchWire.hello: true])
+        }
     }
 
     func sendStatus() {
@@ -56,7 +64,10 @@ extension PhoneLink: WCSessionDelegate {
         Task { @MainActor in model?.apply(context) }
     }
 
-    nonisolated func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) {
+    nonisolated func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) { receive(userInfo) }
+    nonisolated func session(_ session: WCSession, didReceiveMessage message: [String: Any]) { receive(message) }
+
+    private nonisolated func receive(_ userInfo: [String: Any]) {
         guard let grant = WatchWire.decode(WatchGrant.self, from: userInfo, key: WatchWire.grant) else { return }
         Task { @MainActor in received(grant) }
     }

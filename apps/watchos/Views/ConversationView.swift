@@ -25,8 +25,10 @@ struct ConversationView: View {
                     MessageRow(item: item) { await store.loadRest(of: item) }
                 }
                 ForEach(store.pending) { PendingRow(entry: $0) }
-                if let question = store.question { QuestionCard(store: store, request: question) }
-                if store.state == .needsApproval { ApprovalCard(approval: store.approval, provider: store.detail?.providerInstanceId) }
+                if let question = store.question { QuestionCard(store: store, request: question).id(Self.request) }
+                if store.state == .needsApproval {
+                    ApprovalCard(approval: store.approval, provider: store.detail?.providerInstanceId).id(Self.request)
+                }
                 StateLine(store: store) { isShowingActivity = true }
                 if store.canSend {
                     Composer(draftKey: store.id.url.absoluteString, onVoice: { isSpeaking = true }, onSend: send)
@@ -35,7 +37,10 @@ struct ConversationView: View {
                 }
             }
             .scrollTargetLayout()
+            .padding(.horizontal, 5)
+            .padding(.bottom, 18)
         }
+        .ignoresSafeArea(edges: .bottom)
         .defaultScrollAnchor(.bottom, for: .initialOffset)
         .scrollPosition($position)
         .onScrollGeometryChange(for: Bool.self) { geometry in
@@ -45,7 +50,11 @@ struct ConversationView: View {
         }
         .onChange(of: tail) {
             // Follow new messages only for someone already reading the end.
-            if isAtBottom { withAnimation { position.scrollTo(edge: .bottom) } }
+            if isAtBottom, !waitsOnPerson { withAnimation { position.scrollTo(edge: .bottom) } }
+        }
+        .onChange(of: waitsOnPerson, initial: true) {
+            // What waits for an answer comes first, above the composer.
+            if waitsOnPerson { position.scrollTo(id: Self.request, anchor: .top) }
         }
         .onChange(of: store.state) { old, new in feedback(from: old, to: new) }
         .navigationTitle(store.title)
@@ -69,6 +78,9 @@ struct ConversationView: View {
         .fullScreenCover(isPresented: $isSpeaking) { VoiceView(store: store, speech: model.speechOutput()) }
         .task { await store.follow() }
     }
+
+    private static let request = "request"
+    private var waitsOnPerson: Bool { store.question != nil || store.state == .needsApproval }
 
     /// Changes when something is added at the end, not when older messages load.
     private var tail: String {
@@ -249,7 +261,7 @@ struct Composer: View {
     var body: some View {
         HStack(spacing: 6) {
             // The system decides between keyboard, dictation, Scribble and the iPhone's keyboard.
-            TextField("Message", text: $draft)
+            TextField("Reply", text: $draft)
             if draft.isEmpty {
                 round("Quick replies", "text.bubble", Color(Tokens.foreground), Color(Tokens.groupedCard)) { isPickingReply = true }
                 round("Voice", "waveform", Color(Tokens.foreground), Color(Tokens.groupedCard), action: onVoice)

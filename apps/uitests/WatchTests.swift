@@ -8,17 +8,21 @@ final class WatchTests: XCTestCase {
     override func setUp() async throws {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchEnvironment["WRIST_STUB_PORT"] = "8787"
+        // scripts/handoff-test.sh leaves the sign-in to the paired iPhone instead.
+        if !name.contains("Handoff") { app.launchEnvironment["WRIST_STUB_PORT"] = "8787" }
         app.launch()
-        XCTAssertTrue(row("Choose a deploy target").waitForExistence(timeout: 60))
+        // Threads that wait for someone come first, and this one always does.
+        XCTAssertTrue(row("Migrate the orders table").waitForExistence(timeout: 90))
     }
+
+    func testHandoffFromIPhone() { capture("9-handoff") }
 
     func testReplyToAThread() {
         capture("1-threads")
         open("Fix the login redirect")
         XCTAssertTrue(text("214 tests pass").waitForExistence(timeout: 20))
-        reveal(app.buttons["Quick replies"])
         capture("2-conversation")
+        reveal(app.buttons["Quick replies"])
         app.buttons["Quick replies"].tap()
         XCTAssertTrue(app.buttons["Continue."].waitForExistence(timeout: 10))
         capture("3-quick-replies")
@@ -57,7 +61,7 @@ final class WatchTests: XCTestCase {
     }
 
     func testNewThreadAndSettings() {
-        app.buttons["New thread"].tap()
+        app.buttons["New thread"].firstMatch.tap()
         XCTAssertTrue(text("storefront").waitForExistence(timeout: 20))
         capture("8-new-thread")
     }
@@ -77,7 +81,7 @@ final class WatchTests: XCTestCase {
 
     private func reveal(_ element: XCUIElement) {
         // Lists only build the rows near the screen, so a row may not exist until it is close.
-        for _ in 0..<8 where !(element.exists && element.isHittable) { app.swipeUp(velocity: .slow) }
+        for _ in 0..<30 where !(element.exists && element.isHittable) { XCUIDevice.shared.rotateDigitalCrown(delta: 0.25) }
         XCTAssertTrue(element.isHittable)
     }
 

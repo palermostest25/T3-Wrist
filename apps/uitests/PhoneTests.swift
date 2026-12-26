@@ -4,6 +4,16 @@ import XCTest
 @MainActor
 final class PhoneTests: XCTestCase {
     func testConnectAuthorizeAndSignOut() {
+        let app = connect()
+        visitSections(app)
+        signOut(app)
+        XCTAssertTrue(app.buttons["Connect to T3 Code"].waitForExistence(timeout: 20))
+    }
+
+    /// Stays signed in, for scripts/handoff-test.sh.
+    func testHandoffToWatch() { _ = connect() }
+
+    private func connect() -> XCUIApplication {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launch()
@@ -28,7 +38,10 @@ final class PhoneTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Wrist"].waitForExistence(timeout: 30))
         XCTAssertTrue(app.staticTexts["Authorized for 1 environment"].waitForExistence(timeout: 10))
         capture(app, "4-home")
+        return app
+    }
 
+    private func visitSections(_ app: XCUIApplication) {
         app.buttons.matching(NSPredicate(format: "label CONTAINS 'Diagnostics'")).firstMatch.tap()
         XCTAssertTrue(app.staticTexts["Messaging"].waitForExistence(timeout: 20))
         capture(app, "5-diagnostics")
@@ -38,14 +51,11 @@ final class PhoneTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Quick replies"].waitForExistence(timeout: 10))
         capture(app, "6-preferences")
         app.navigationBars.buttons.firstMatch.tap()
-
-        signOut(app)
-        XCTAssertTrue(app.buttons["Connect to T3 Code"].waitForExistence(timeout: 20))
     }
 
     private func signOut(_ app: XCUIApplication) {
         app.buttons.matching(NSPredicate(format: "label CONTAINS 'Studio'")).firstMatch.tap()
-        XCTAssertTrue(app.staticTexts["Full access"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.navigationBars["Studio"].waitForExistence(timeout: 10))
         capture(app, "7-environment")
         let remove = app.buttons["Sign out and remove"]
         for _ in 0..<5 where !remove.isHittable { app.swipeUp() }

@@ -23,6 +23,7 @@ xcrun simctl bootstatus "$udid" -b >/dev/null
 status=0
 xcodebuild test -project apps/Wrist.xcodeproj -scheme "$scheme" -destination "platform=$platform,id=$udid" \
     -derivedDataPath build/DerivedData -resultBundlePath "$out/result.xcresult" -parallel-testing-enabled NO \
+    -skip-testing WristWatchUITests/WatchTests/testHandoffFromIPhone -skip-testing WristUITests/PhoneTests/testHandoffToWatch \
     CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual -quiet || status=$?
 xcrun xcresulttool export attachments --path "$out/result.xcresult" --output-path "$out/screenshots" || true
 # Says which assertion failed. The quiet log only names the test.

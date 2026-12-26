@@ -35,9 +35,17 @@ final class WatchLink: NSObject {
         } catch { unsent = context }
     }
 
-    /// Queued by the system until the watch is near, even if this app closes.
+    /// Arrives at once if Wrist is open on the watch. Otherwise the system queues it until the watch is
+    /// near, even if this app closes.
     func deliver(_ grant: WatchGrant) {
         guard isActivated else { return }
+        guard WCSession.default.isReachable else { return queue(grant) }
+        WCSession.default.sendMessage(WatchWire.encode(grant, as: WatchWire.grant), replyHandler: nil) { [weak self] _ in
+            Task { @MainActor in self?.queue(grant) }
+        }
+    }
+
+    private func queue(_ grant: WatchGrant) {
         WCSession.default.transferUserInfo(WatchWire.encode(grant, as: WatchWire.grant))
         pendingDeliveries = WCSession.default.outstandingUserInfoTransfers.count
     }
@@ -89,7 +97,10 @@ extension WatchLink: WCSessionDelegate {
         Task { @MainActor in self.status = status }
     }
 
-    nonisolated func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) {
+    nonisolated func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) { receive(userInfo) }
+    nonisolated func session(_ session: WCSession, didReceiveMessage message: [String: Any]) { receive(message) }
+
+    private nonisolated func receive(_ userInfo: [String: Any]) {
         guard userInfo[WatchWire.hello] != nil else { return }
         Task { @MainActor in model?.redeliver() }
     }
