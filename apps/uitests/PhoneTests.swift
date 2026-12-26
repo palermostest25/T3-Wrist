@@ -68,13 +68,17 @@ final class PhoneTests: XCTestCase {
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let proceed = springboard.buttons["Continue"]
         XCTAssertTrue(proceed.waitForExistence(timeout: 120))
-        proceed.tap()
+        tapUntilGone(proceed)
         let page = app.webViews.descendants(matching: .any)["Approve"].firstMatch
         XCTAssertTrue(page.waitForExistence(timeout: 60))
-        // Safari ignores taps for a moment after it draws a page.
-        for _ in 0..<5 where page.exists {
-            page.tap()
-            if page.waitForNonExistence(timeout: 8) { break }
+        tapUntilGone(page)
+    }
+
+    /// Simulators lose taps on things that have only just appeared.
+    private func tapUntilGone(_ element: XCUIElement) {
+        for _ in 0..<6 where element.exists {
+            element.tap()
+            if element.waitForNonExistence(timeout: 8) { return }
         }
     }
 
