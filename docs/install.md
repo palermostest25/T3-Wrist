@@ -1,10 +1,11 @@
 # Install Wrist
 
-GitHub builds Wrist, but Apple only lets a device install an app that is signed with its owner's Apple Account. So there is one step on a computer: signing. After that Wrist runs without it.
+GitHub builds Wrist, but Apple only lets a device install an app that is signed for it. That is the one step you do yourself.
 
 Pick a way:
 
-- **[Sideload the IPA](#sideload-the-ipa):** no Xcode, works on a Mac, Windows or Linux
+- **[Feather](#with-feather):** all on your iPhone, if you have a certificate that covers your watch
+- **[WatchBridge](#with-watchbridge):** no Xcode, works on a Mac, Windows or Linux
 - **[Xcode](#with-xcode):** if you have it already
 - **[TestFlight](#with-testflight):** installs over the air, needs the paid membership
 
@@ -16,9 +17,21 @@ Pick a way:
 
 For everyday use, the paid membership is the practical choice.
 
-## Sideload the IPA
+## With Feather
 
-The tool must keep the watch app inside the IPA. Many tools remove it. [WatchBridge](https://github.com/AdminZachary/WatchBridge) is an open-source one made for this. It is not part of Wrist, and Wrist has **not been installed with it yet**. You sign in to it with your Apple Account, so read about it and decide whether you trust it.
+[Feather](https://github.com/claration/Feather) keeps and signs the watch app. The provisioning profile that comes with your certificate must list **your watch's UDID** as well as your iPhone's. To see the list, open the certificate's details in Feather and look at **Provisioned Devices**. A profile made for only your iPhone installs the iPhone app, but the watch refuses its half. Wrist has not been installed this way yet.
+
+1. Import `Wrist-unsigned.ipa` from the [latest release](https://github.com/palermostest25/T3-Wrist/releases/latest) into Feather, sign it and install it.
+2. Connect the iPhone and the watch to Wi-Fi. Open Apple's **Watch** app, find Wrist under **Available Apps** and tap **Install**.
+3. If the watch asks for it, turn on **Settings → Privacy & Security → Developer Mode** on the watch and install again.
+
+If **Install** spins and comes back, the profile most likely doesn't include the watch. Whoever owns the developer account can add the watch's UDID, make a new profile and send it to you.
+
+SideStore is not a good fit: it has an [open problem with watch apps](https://github.com/SideStore/SideStore/issues/1830).
+
+## With WatchBridge
+
+[WatchBridge](https://github.com/AdminZachary/WatchBridge) is an open-source tool made for installing watch apps. It is not part of Wrist, and Wrist has **not been installed with it yet**. You sign in to it with your Apple Account, so read about it and decide whether you trust it.
 
 1. Download `Wrist-unsigned.ipa` from the [latest release](https://github.com/palermostest25/T3-Wrist/releases/latest), and WatchBridge from [its releases](https://github.com/AdminZachary/WatchBridge/releases/latest).
 2. Connect your iPhone with a cable, unlock it and trust the computer. Keep your watch unlocked and nearby.
@@ -28,7 +41,9 @@ The tool must keep the watch app inside the IPA. Many tools remove it. [WatchBri
 
 With a free account you repeat step 4 within 7 days, or leave WatchBridge installed to renew by itself. Your sign-ins stay.
 
-If the complication always says **Open Wrist**, the tool couldn't add the app group that it needs. The app itself works without it.
+## If the complication always says "Open Wrist"
+
+The signing tool couldn't add the app group that the complication needs. The app itself works without it.
 
 ## With Xcode
 
@@ -72,7 +87,7 @@ If you distribute it to other people, keep the name, icon and "unofficial" wordi
 
 Each [release](https://github.com/palermostest25/T3-Wrist/releases) has two compiled builds:
 
-- `Wrist-unsigned.ipa` has the iPhone app, the watch app and the complication. It must be [signed as you install it](#sideload-the-ipa).
+- `Wrist-unsigned.ipa` has the iPhone app, the watch app and the complication. It must be signed as you install it.
 - `Wrist-simulator.zip` has both apps for the iOS and watchOS simulators.
 
 ## Updates
