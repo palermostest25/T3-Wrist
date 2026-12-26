@@ -21,7 +21,7 @@ trap 'kill $stub' EXIT
 xcrun simctl bootstatus "$udid" -b >/dev/null
 
 status=0
-xcodebuild test -project apps/Wrist.xcodeproj -scheme "$scheme" -destination "platform=$platform,id=$udid" \
+xcodebuild test -project apps/Wrist.xcodeproj -scheme "$scheme" -destination "platform=$platform,id=$udid" -destination-timeout 180 \
     -derivedDataPath build/DerivedData -resultBundlePath "$out/result.xcresult" -parallel-testing-enabled NO \
     -skip-testing WristWatchUITests/WatchTests/testHandoffFromIPhone -skip-testing WristUITests/PhoneTests/testHandoffToWatch \
     CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual -quiet || status=$?

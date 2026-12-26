@@ -18,7 +18,7 @@ trap 'kill $stub' EXIT
 xcode() {
     action=$1 scheme=$2 platform=$3 id=$4
     shift 4
-    xcodebuild "$action" -project apps/Wrist.xcodeproj -scheme "$scheme" -destination "platform=$platform,id=$id" \
+    xcodebuild "$action" -project apps/Wrist.xcodeproj -scheme "$scheme" -destination "platform=$platform,id=$id" -destination-timeout 180 \
         -derivedDataPath build/DerivedData CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual -quiet "$@"
 }
 check() {
